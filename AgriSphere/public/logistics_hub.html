@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cold-Chain Logistics | AgriSphere</title>
+  <link rel="stylesheet" href="css/agrisphere.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+  
+  <aside class="app-sidebar" id="appSidebar">
+    <a href="index.html" class="brand-lockup">
+      <span class="brand-emblem"><i class="fas fa-seedling"></i></span>
+      <div>
+        <div class="brand-title">AgriSphere</div>
+        <div class="brand-sub">Agri-Intelligence</div>
+      </div>
+    </a>
+    <nav class="side-nav">
+      <div class="nav-section-label">OPERATIONS</div><a href="index.html" class="side-link"><i class="fas fa-compass"></i><span>Executive Overview</span></a><a href="monitoring.html" class="side-link"><i class="fas fa-satellite-dish"></i><span>IoT Field Sensors</span></a><a href="kisanmitra_rag.html" class="side-link"><i class="fas fa-stethoscope"></i><span>KisanMitra RAG</span></a><div class="nav-section-label">SUPPLY CHAIN</div><a href="verify-produce.html" class="side-link"><i class="fas fa-qrcode"></i><span>Produce Traceability</span></a><a href="warehouse_control.html" class="side-link"><i class="fas fa-warehouse"></i><span>Warehouse Control</span></a><a href="logistics_hub.html" class="side-link active"><i class="fas fa-truck-fast"></i><span>Cold-Chain Logistics</span></a><div class="nav-section-label">AGRONOMY</div><a href="pest_suite.html" class="side-link"><i class="fas fa-leaf"></i><span>IPM Pest Suite</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="auth.html" class="side-link"><i class="fas fa-user-shield"></i><span>Sign In / Register</span></a>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    
+    <header class="utility-header">
+      <div class="header-breadcrumb">
+        <button id="mobileMenuBtn" class="mobile-nav-btn" aria-label="Menu"><i class="fas fa-bars"></i></button>
+        <span>AgriSphere Workspace</span>
+        <span style="opacity:0.4;">/</span>
+        <strong style="color:var(--ink);">Cold-Chain Logistics</strong>
+      </div>
+      <div class="header-controls">
+        <button id="themeToggleBtn" class="btn btn-outline" title="Switch Light / Dark Theme"><i class="fas fa-circle-half-stroke"></i> Theme</button>
+        <div id="nav-auth-slot" style="display:flex; gap:8px; align-items:center;">
+          <a href="auth.html" class="btn btn-outline">Sign In</a>
+          <a href="auth.html" class="btn btn-primary">Register</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-container">
+      <div class="page-banner">
+        <h1>Cold-Chain Logistics & Fleet Dispatch</h1>
+        <p>Monitor active agricultural reefer routes, cargo loads, and real-time transit completion.</p>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi-tile"><div class="lbl">Fleet Utilization</div><div class="val" id="fleet-util" style="color:var(--forest);">--%</div></div>
+        <div class="kpi-tile"><div class="lbl">Routes In Transit</div><div class="val" id="active-count" style="color:var(--sky);">0</div></div>
+      </div>
+
+      <div id="routes-container" class="grid-cards"></div>
+    </main>
+    
+    <footer class="corporate-footer">
+      <span>© 2026 AgriSphere Technologies Pvt. Ltd. • Enterprise Agricultural Intelligence</span>
+      <span>Kisan Helpline: 1800-180-1551 • support@agrisphere.in</span>
+    </footer>
+
+  </div>
+
+  <script src="js/motion-ui.js"></script>
+  <script src="js/voice-input.js"></script>
+  <script>
+    async function loadLogistics() {
+      const [stats, routes] = await Promise.all([
+        (await fetch('/api/v1/logistics-v2/fleet/stats')).json(),
+        (await fetch('/api/v1/logistics-v2/routes/active')).json()
+      ]);
+      document.getElementById('fleet-util').textContent = `${stats.data.utilization}%`;
+      document.getElementById('active-count').textContent = stats.data.active;
+      document.getElementById('routes-container').innerHTML = (routes.data || []).map(r => `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong>${r.origin} → ${r.destination}</strong>
+            <span class="badge ${r.status === 'DELIVERED' ? 'badge-ok' : r.status === 'IN_TRANSIT' ? 'badge-info' : 'badge-warn'}">${r.status}</span>
+          </div>
+          <p>Vehicle: <code>${r.vehicle}</code> • Cargo: <strong>${r.weight} kg</strong> • Reefer: <strong>${r.temp_c}</strong></p>
+          <p style="margin-top:4px;">Distance: ${r.distance} km</p>
+          <div style="margin-top:14px;">
+            ${r.status === 'PENDING' ? `<button class="btn btn-primary" onclick="startRoute(${r.id})">Start Dispatch</button>`
+              : r.status === 'IN_TRANSIT' ? `<button class="btn btn-primary" onclick="completeRoute(${r.id})">Mark Delivered</button>`
+              : `<span class="badge badge-ok">Completed</span>`}
+          </div>
+        </div>
+      `).join('');
+    }
+    async function startRoute(id) {
+      await fetch(`/api/v1/logistics-v2/route/${id}/start`, { method: 'POST' });
+      Swal.fire('Dispatch Active', 'Reefer route is now in transit.', 'success');
+      loadLogistics();
+    }
+    async function completeRoute(id) {
+      const { value: dist } = await Swal.fire({ title: 'Confirm Delivery', input: 'number', inputLabel: 'Odometer Distance (km)', showCancelButton: true });
+      if (!dist) return;
+      await fetch(`/api/v1/logistics-v2/route/${id}/complete`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ actual_distance: Number(dist) }) });
+      Swal.fire('Delivered', 'Route completed and logged.', 'success');
+      loadLogistics();
+    }
+    document.addEventListener('DOMContentLoaded', loadLogistics);
+  </script>
+</body>
+</html>

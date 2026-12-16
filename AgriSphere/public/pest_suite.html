@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IPM Pest Suite | AgriSphere</title>
+  <link rel="stylesheet" href="css/agrisphere.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+  
+  <aside class="app-sidebar" id="appSidebar">
+    <a href="index.html" class="brand-lockup">
+      <span class="brand-emblem"><i class="fas fa-seedling"></i></span>
+      <div>
+        <div class="brand-title">AgriSphere</div>
+        <div class="brand-sub">Agri-Intelligence</div>
+      </div>
+    </a>
+    <nav class="side-nav">
+      <div class="nav-section-label">OPERATIONS</div><a href="index.html" class="side-link"><i class="fas fa-compass"></i><span>Executive Overview</span></a><a href="monitoring.html" class="side-link"><i class="fas fa-satellite-dish"></i><span>IoT Field Sensors</span></a><a href="kisanmitra_rag.html" class="side-link"><i class="fas fa-stethoscope"></i><span>KisanMitra RAG</span></a><div class="nav-section-label">SUPPLY CHAIN</div><a href="verify-produce.html" class="side-link"><i class="fas fa-qrcode"></i><span>Produce Traceability</span></a><a href="warehouse_control.html" class="side-link"><i class="fas fa-warehouse"></i><span>Warehouse Control</span></a><a href="logistics_hub.html" class="side-link"><i class="fas fa-truck-fast"></i><span>Cold-Chain Logistics</span></a><div class="nav-section-label">AGRONOMY</div><a href="pest_suite.html" class="side-link active"><i class="fas fa-leaf"></i><span>IPM Pest Suite</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="auth.html" class="side-link"><i class="fas fa-user-shield"></i><span>Sign In / Register</span></a>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    
+    <header class="utility-header">
+      <div class="header-breadcrumb">
+        <button id="mobileMenuBtn" class="mobile-nav-btn" aria-label="Menu"><i class="fas fa-bars"></i></button>
+        <span>AgriSphere Workspace</span>
+        <span style="opacity:0.4;">/</span>
+        <strong style="color:var(--ink);">IPM Pest Suite</strong>
+      </div>
+      <div class="header-controls">
+        <button id="themeToggleBtn" class="btn btn-outline" title="Switch Light / Dark Theme"><i class="fas fa-circle-half-stroke"></i> Theme</button>
+        <div id="nav-auth-slot" style="display:flex; gap:8px; align-items:center;">
+          <a href="auth.html" class="btn btn-outline">Sign In</a>
+          <a href="auth.html" class="btn btn-primary">Register</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-container">
+      <div class="page-banner">
+        <h1>Integrated Pest Management (IPM) Suite</h1>
+        <p>Micro-climate fungal/pest risk diagnostics, beneficial predator matching, and bio-treatment scheduling.</p>
+      </div>
+
+      <div class="grid-cards">
+        <div class="card">
+          <h3>1. Pest & Fungal Risk Analyzer</h3>
+          <div style="display:flex; gap:10px; margin:12px 0;">
+            <input type="number" id="temp" class="input-field" placeholder="Temp °C (e.g. 28)" />
+            <input type="number" id="hum" class="input-field" placeholder="Humidity % (e.g. 82)" />
+          </div>
+          <button class="btn btn-primary" onclick="analyzeRisk()">Run Diagnostics</button>
+          <p id="risk-out" style="margin-top:12px; font-weight:600;"></p>
+        </div>
+        <div class="card">
+          <h3>2. Beneficial Bio-Predator Matcher</h3>
+          <input type="text" id="targetPest" class="input-field" style="margin:12px 0;" placeholder="Enter pest (Aphids, Whitefly, Bollworm)" />
+          <button class="btn btn-primary" onclick="findBeneficial()">Match Predator</button>
+          <p id="ben-out" style="margin-top:12px; font-weight:600;"></p>
+        </div>
+        <div class="card">
+          <h3>3. Bio-Treatment Cycle Tracker</h3>
+          <select id="cycleType" class="select-field" style="margin:12px 0;">
+            <option value="7">Preventive Neem Cycle (7 Days)</option>
+            <option value="14">Standard Bio-Control Cycle (14 Days)</option>
+            <option value="21">Soil Solarization & Trichoderma (21 Days)</option>
+          </select>
+          <button class="btn btn-primary" onclick="startTracker()">Start Cycle</button>
+          <div style="background:var(--surface-tint); height:12px; border-radius:999px; margin-top:14px; overflow:hidden;">
+            <div id="p-bar" style="height:100%; width:0%; background:var(--forest); transition:width 0.6s;"></div>
+          </div>
+          <p id="cycle-out" style="margin-top:8px; font-size:0.88rem;"></p>
+        </div>
+      </div>
+    </main>
+    
+    <footer class="corporate-footer">
+      <span>© 2026 AgriSphere Technologies Pvt. Ltd. • Enterprise Agricultural Intelligence</span>
+      <span>Kisan Helpline: 1800-180-1551 • support@agrisphere.in</span>
+    </footer>
+
+  </div>
+
+  <script src="js/motion-ui.js"></script>
+  <script src="js/voice-input.js"></script>
+  <script>
+    function analyzeRisk() {
+      const t = parseFloat(document.getElementById('temp').value), h = parseFloat(document.getElementById('hum').value);
+      const out = document.getElementById('risk-out');
+      if (isNaN(t) || isNaN(h)) { out.textContent = 'Enter both temperature and humidity.'; return; }
+      if (h >= 80 && t >= 18 && t <= 30) { out.style.color = 'var(--danger)'; out.textContent = 'HIGH RISK: Warm + humid microclimate favors Late Blight & Aphids. Apply Trichoderma / Neem spray.'; }
+      else if (h >= 65) { out.style.color = 'var(--gold)'; out.textContent = 'MODERATE RISK: Install 5 yellow sticky traps/acre and inspect leaf undersides.'; }
+      else { out.style.color = 'var(--forest)'; out.textContent = 'LOW RISK: Favorable dry canopy conditions. Continue weekly scouting.'; }
+    }
+    function findBeneficial() {
+      const pest = (document.getElementById('targetPest').value || '').toLowerCase();
+      const map = {
+        aphid: 'Ladybird Beetle (Coccinella septempunctata) & Lacewings.',
+        whitefly: 'Encarsia formosa parasitic wasp + Yellow Sticky Traps.',
+        bollworm: 'Trichogramma chilonis egg parasitoid cards (50,000/ha).',
+        mite: 'Predatory Mite (Phytoseiulus persimilis) + Wettable Sulphur.'
+      };
+      const match = Object.keys(map).find(k => pest.includes(k));
+      document.getElementById('ben-out').textContent = match ? `Recommended Bio-Control: ${map[match]}` : 'Try searching: Aphids, Whitefly, Bollworm, or Mites.';
+    }
+    function startTracker() {
+      const days = document.getElementById('cycleType').value;
+      document.getElementById('p-bar').style.width = '100%';
+      document.getElementById('cycle-out').textContent = `Active ${days}-day bio-application schedule initialized.`;
+    }
+  </script>
+</body>
+</html>

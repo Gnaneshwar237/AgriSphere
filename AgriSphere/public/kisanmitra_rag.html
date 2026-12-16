@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KisanMitra RAG Advisory | AgriSphere</title>
+  <link rel="stylesheet" href="css/agrisphere.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+  <aside class="app-sidebar" id="appSidebar">
+    <a href="index.html" class="brand-lockup">
+      <span class="brand-emblem"><i class="fas fa-seedling"></i></span>
+      <div>
+        <div class="brand-title">AgriSphere</div>
+        <div class="brand-sub">Agri-Intelligence</div>
+      </div>
+    </a>
+    <nav class="side-nav">
+      <div class="nav-section-label">OPERATIONS</div>
+      <a href="index.html" class="side-link"><i class="fas fa-compass"></i><span>Executive Overview</span></a>
+      <a href="monitoring.html" class="side-link"><i class="fas fa-satellite-dish"></i><span>IoT Field Sensors</span></a>
+      <a href="kisanmitra_rag.html" class="side-link active"><i class="fas fa-stethoscope"></i><span>KisanMitra RAG</span></a>
+      <div class="nav-section-label">SUPPLY CHAIN</div>
+      <a href="verify-produce.html" class="side-link"><i class="fas fa-qrcode"></i><span>Produce Traceability</span></a>
+      <a href="warehouse_control.html" class="side-link"><i class="fas fa-warehouse"></i><span>Warehouse Control</span></a>
+      <a href="logistics_hub.html" class="side-link"><i class="fas fa-truck-fast"></i><span>Cold-Chain Logistics</span></a>
+      <div class="nav-section-label">AGRONOMY</div>
+      <a href="pest_suite.html" class="side-link"><i class="fas fa-leaf"></i><span>IPM Pest Suite</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="auth.html" class="side-link"><i class="fas fa-user-shield"></i><span>Sign In / Register</span></a>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <header class="utility-header">
+      <div class="header-breadcrumb">
+        <button id="mobileMenuBtn" class="mobile-nav-btn" aria-label="Menu"><i class="fas fa-bars"></i></button>
+        <span>AgriSphere Workspace</span>
+        <span style="opacity:0.4;">/</span>
+        <strong style="color:var(--ink);">KisanMitra RAG Advisory</strong>
+      </div>
+      <div class="header-controls">
+        <button id="themeToggleBtn" class="btn btn-outline" title="Switch Light / Dark Theme"><i class="fas fa-circle-half-stroke"></i> Theme</button>
+        <div id="nav-auth-slot" style="display:flex; gap:8px; align-items:center;">
+          <a href="auth.html" class="btn btn-outline">Sign In</a>
+          <a href="auth.html" class="btn btn-primary">Register</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-container">
+      <div class="page-banner" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+        <div>
+          <h1>KisanMitra RAG Agronomic Decision Support</h1>
+          <p>Hybrid LangChain + ChromaDB + Hugging Face retrieval with multilingual field diagnosis.</p>
+        </div>
+        <span id="rag-status-pill" class="badge badge-ok"><i class="fas fa-circle-check"></i> RAG Engine Ready</span>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:22px; align-items:start;">
+        <div class="card" style="display:flex; flex-direction:column; gap:14px;">
+          <div>
+            <div style="font-size:0.74rem; font-weight:800; color:var(--ink-muted); letter-spacing:0.8px; margin-bottom:8px;">QUICK FIELD SCENARIOS</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="tab-btn" onclick="applyScenario('paddy')">Paddy Leaf Blight • Srikakulam</button>
+              <button class="tab-btn" onclick="applyScenario('telugu')">పత్తి రసం పీల్చే పురుగులు • Warangal</button>
+              <button class="tab-btn" onclick="applyScenario('cotton')">Cotton Bollworm • Warangal</button>
+              <button class="tab-btn" onclick="applyScenario('tomato')">Tomato Leaf Drop • Nashik</button>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:0.88rem;">Advisory Language</strong>
+            <div class="tab-bar">
+              <button id="lang-en" class="tab-btn active" onclick="setLang('en')">English</button>
+              <button id="lang-te" class="tab-btn" onclick="setLang('te')">తెలుగు</button>
+              <button id="lang-hi" class="tab-btn" onclick="setLang('hi')">हिन्दी</button>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div>
+              <label style="font-size:0.8rem; font-weight:700;">State</label>
+              <input type="text" id="f-state" class="input-field" value="Andhra Pradesh" />
+            </div>
+            <div>
+              <label style="font-size:0.8rem; font-weight:700;">District</label>
+              <input type="text" id="f-district" class="input-field" value="Srikakulam" />
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div>
+              <label style="font-size:0.8rem; font-weight:700;">Crop Name</label>
+              <input type="text" id="f-crop" class="input-field" value="Paddy" />
+            </div>
+            <div>
+              <label style="font-size:0.8rem; font-weight:700;">Growth Stage</label>
+              <select id="f-stage" class="select-field">
+                <option value="Tillering">Tillering</option>
+                <option value="Flowering">Flowering</option>
+                <option value="Vegetative">Vegetative</option>
+                <option value="Harvesting">Harvesting</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div>
+              <label style="font-size:0.8rem; font-weight:700;">Soil Type</label>
+              <input type="text" id="f-soil" class="input-field" value="Alluvial" />
+            </div>
+            <div>
+              <label style="font-size:0.8rem; font-weight:700;">Days Since Last Spray</label>
+              <input type="number" id="f-spray" class="input-field" value="10" />
+            </div>
+          </div>
+
+          <div>
+            <label style="font-size:0.8rem; font-weight:700;">Observed Symptoms & Field Notes</label>
+            <textarea id="f-notes" rows="3" class="textarea-field">Yellowing along leaf margins after heavy rain with small brown spots spreading on lower leaves</textarea>
+          </div>
+
+          <div style="display:grid; grid-template-columns:2fr 1fr; gap:10px;">
+            <input type="text" id="f-vision" class="input-field" placeholder="Optional Leaf Vision Hint (e.g., Leaf Curl)" value="" />
+            <input type="number" step="0.01" id="f-conf" class="input-field" value="0.88" />
+          </div>
+
+          <button class="btn btn-primary" style="justify-content:center; padding:13px;" onclick="generateAdvisory()">
+            <i class="fas fa-paper-plane"></i> Generate Agronomic Advisory
+          </button>
+        </div>
+
+        <div class="card" style="min-height:440px; display:flex; flex-direction:column; justify-content:space-between;">
+          <div id="rag-output-area">
+            <div style="text-align:center; padding:70px 20px;">
+              <div style="width:56px; height:56px; border-radius:14px; background:var(--forest-soft); color:var(--forest); display:inline-flex; align-items:center; justify-content:center; font-size:24px; margin-bottom:14px;">
+                <i class="fas fa-seedling"></i>
+              </div>
+              <h3>Ready for Field Diagnosis</h3>
+              <p style="max-width:420px; margin:8px auto 0;">Select a quick scenario or enter crop, district, and leaf symptoms on the left to retrieve a grounded advisory.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="corporate-footer">
+      <span>© 2026 AgriSphere Technologies Pvt. Ltd. • Enterprise Agricultural Intelligence</span>
+      <span>Kisan Helpline: 1800-180-1551 • support@agrisphere.in</span>
+    </footer>
+  </div>
+
+  <script src="js/motion-ui.js"></script>
+  <script>
+    let currentLang = 'en';
+
+    function setLang(lang) {
+      currentLang = lang;
+      ['en', 'te', 'hi'].forEach(l => document.getElementById(`lang-${l}`).classList.toggle('active', l === lang));
+    }
+
+    function applyScenario(type) {
+      if (type === 'paddy') {
+        setLang('en');
+        document.getElementById('f-state').value = 'Andhra Pradesh';
+        document.getElementById('f-district').value = 'Srikakulam';
+        document.getElementById('f-crop').value = 'Paddy';
+        document.getElementById('f-stage').value = 'Tillering';
+        document.getElementById('f-soil').value = 'Alluvial';
+        document.getElementById('f-notes').value = 'Yellowing along leaf margins after heavy rain with small brown spots spreading on lower leaves';
+        document.getElementById('f-vision').value = '';
+      } else if (type === 'telugu') {
+        setLang('te');
+        document.getElementById('f-state').value = 'Telangana';
+        document.getElementById('f-district').value = 'Warangal';
+        document.getElementById('f-crop').value = 'Cotton';
+        document.getElementById('f-stage').value = 'Flowering';
+        document.getElementById('f-soil').value = 'Black Cotton';
+        document.getElementById('f-notes').value = 'ఆకులు ముడుచుకుని రసం పీల్చే పురుగులు కనిపిస్తున్నాయి';
+        document.getElementById('f-vision').value = '';
+      } else if (type === 'tomato') {
+        setLang('en');
+        document.getElementById('f-state').value = 'Maharashtra';
+        document.getElementById('f-district').value = 'Nashik';
+        document.getElementById('f-crop').value = 'Tomato';
+        document.getElementById('f-stage').value = 'Flowering';
+        document.getElementById('f-soil').value = 'Black Loam';
+        document.getElementById('f-notes').value = 'Lower leaves and flowers falling prematurely during warm afternoon weather';
+        document.getElementById('f-vision').value = '';
+      } else {
+        setLang('en');
+        document.getElementById('f-state').value = 'Telangana';
+        document.getElementById('f-district').value = 'Warangal';
+        document.getElementById('f-crop').value = 'Cotton';
+        document.getElementById('f-stage').value = 'Flowering';
+        document.getElementById('f-soil').value = 'Black Cotton';
+        document.getElementById('f-notes').value = 'Rosette flowers observed with larval entry holes in young bolls';
+        document.getElementById('f-vision').value = '';
+      }
+      generateAdvisory();
+    }
+
+    async function generateAdvisory() {
+      const out = document.getElementById('rag-output-area');
+      out.innerHTML = '<p style="padding:36px; text-align:center;">Querying LangChain + ChromaDB vector store...</p>';
+
+      const payload = {
+        state: document.getElementById('f-state').value,
+        district: document.getElementById('f-district').value,
+        crop_type: document.getElementById('f-crop').value,
+        growth_stage: document.getElementById('f-stage').value,
+        soil_type: document.getElementById('f-soil').value,
+        days_since_spray: Number(document.getElementById('f-spray').value || 10),
+        query: document.getElementById('f-notes').value,
+        vision_hint: document.getElementById('f-vision').value,
+        vision_conf: Number(document.getElementById('f-conf').value || 0.85),
+        language: currentLang
+      };
+
+      try {
+        const res = await fetch('/api/v1/bot/query', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const rawText = await res.text();
+        let data;
+        try {
+          data = JSON.parse(rawText);
+        } catch (parseErr) {
+          throw new Error(`Server returned non-JSON response (HTTP ${res.status}). Ensure npm start is running on port 3000.`);
+        }
+
+        if (!res.ok || data.status === 'error') {
+          throw new Error(data.message || `Request failed with HTTP ${res.status}`);
+        }
+
+        const sourcesHtml = (data.retrieved_sources || []).map(s =>
+          `<span class="badge badge-info" style="margin-right:6px;">${s.topic}</span>`
+        ).join('');
+
+        out.innerHTML = `
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+              <span class="badge badge-ok"><i class="fas fa-check-circle"></i> ${data.engine || 'Grounded RAG'}</span>
+              <button class="btn btn-outline" onclick="speakAdvisory()"><i class="fas fa-volume-up"></i> Listen</button>
+            </div>
+            <div id="advisory-text" style="white-space:pre-line; background:var(--surface-tint); padding:18px; border-radius:14px; border:1px solid var(--border); font-size:0.95rem; line-height:1.68;">${data.reply_text || 'No advisory text returned.'}</div>
+            <div style="margin-top:16px;"><strong>Retrieved Knowledge Sources:</strong><div style="margin-top:6px;">${sourcesHtml}</div></div>
+          </div>
+        `;
+      } catch (err) {
+        out.innerHTML = `
+          <div style="padding:20px; border-radius:14px; background:var(--danger-soft); border:1px solid var(--danger); color:var(--danger);">
+            <strong>Advisory Request Failed:</strong> ${err.message}
+          </div>
+        `;
+      }
+    }
+
+    function speakAdvisory() {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const text = document.getElementById('advisory-text')?.textContent || '';
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = `${currentLang}-IN`;
+      window.speechSynthesis.speak(u);
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const h = await (await fetch('/api/v1/rag/health')).json();
+        document.getElementById('rag-status-pill').innerHTML = `<i class="fas fa-circle-check"></i> ${h.engine}`;
+      } catch (e) {}
+    });
+  </script>
+</body>
+</html>

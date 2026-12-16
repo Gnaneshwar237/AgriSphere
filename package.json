@@ -1,0 +1,1 @@
+﻿{"name":"agrisphere-root","private":true,"scripts":{"start":"npm --prefix AgriSphere start","rag":"python AgriSphere/rag_service/rag_engine.py"}}

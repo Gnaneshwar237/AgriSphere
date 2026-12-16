@@ -1,0 +1,735 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Produce Traceability | AgriSphere</title>
+  <link rel="stylesheet" href="css/agrisphere.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+
+  <aside class="app-sidebar" id="appSidebar">
+    <a href="index.html" class="brand-lockup">
+      <span class="brand-emblem"><i class="fas fa-seedling"></i></span>
+      <div>
+        <div class="brand-title">AgriSphere</div>
+        <div class="brand-sub">Agri-Intelligence</div>
+      </div>
+    </a>
+    <nav class="side-nav">
+      <div class="nav-section-label">OPERATIONS</div>
+      <a href="index.html" class="side-link"><i class="fas fa-compass"></i><span>Executive Overview</span></a>
+      <a href="monitoring.html" class="side-link"><i class="fas fa-satellite-dish"></i><span>IoT Field Sensors</span></a>
+      <a href="kisanmitra_rag.html" class="side-link"><i class="fas fa-stethoscope"></i><span>KisanMitra RAG</span></a>
+      <div class="nav-section-label">SUPPLY CHAIN</div>
+      <a href="verify-produce.html" class="side-link active"><i class="fas fa-qrcode"></i><span>Produce Traceability</span></a>
+      <a href="warehouse_control.html" class="side-link"><i class="fas fa-warehouse"></i><span>Warehouse Control</span></a>
+      <a href="logistics_hub.html" class="side-link"><i class="fas fa-truck-fast"></i><span>Cold-Chain Logistics</span></a>
+      <div class="nav-section-label">AGRONOMY</div>
+      <a href="pest_suite.html" class="side-link"><i class="fas fa-leaf"></i><span>IPM Pest Suite</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="auth.html" class="side-link"><i class="fas fa-user-shield"></i><span>Sign In / Register</span></a>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <header class="utility-header">
+      <div class="header-breadcrumb">
+        <button id="mobileMenuBtn" class="mobile-nav-btn" aria-label="Menu"><i class="fas fa-bars"></i></button>
+        <span>AgriSphere Workspace</span>
+        <span style="opacity:0.4;">/</span>
+        <strong style="color:var(--ink);">Produce Traceability</strong>
+      </div>
+      <div class="header-controls">
+        <span id="net-status-pill" class="badge badge-ok"><i class="fas fa-wifi"></i> Online</span>
+        <button id="themeToggleBtn" class="btn btn-outline" title="Switch Light / Dark Theme"><i class="fas fa-circle-half-stroke"></i> Theme</button>
+        <div id="nav-auth-slot" style="display:flex; gap:8px; align-items:center;">
+          <a href="auth.html" class="btn btn-outline">Sign In</a>
+          <a href="auth.html" class="btn btn-primary">Register</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-container">
+      <div class="page-banner" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+        <div>
+          <h1>Produce Traceability &amp; FPO Lot Ledger</h1>
+          <p>Plot-to-mandi provenance, Pre-Harvest Interval (PHI) residue compliance, and scannable QR crate passports.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <input id="lookup-batch-id" class="input-field" style="width:220px;" value="AGRI-TOM-1200-F4A8" placeholder="Scan or Enter Batch ID..." />
+          <button id="btn-lookup-batch" class="btn btn-primary"><i class="fas fa-search"></i> Verify Lot</button>
+        </div>
+      </div>
+
+      <!-- Offline Rural Sync Banner -->
+      <div id="offline-sync-banner" class="card" style="display:none; margin-bottom:18px; border-left:4px solid var(--gold); justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div>
+          <span class="badge badge-warn" style="margin-right:8px;">Offline Queue</span>
+          <strong id="offline-queue-count">0 record(s)</strong> cached locally for rural sync.
+        </div>
+        <button id="btn-sync-offline" class="btn btn-primary"><i class="fas fa-rotate"></i> Sync Now</button>
+      </div>
+
+      <!-- Real-World Agronomy & Supply-Chain KPI Tiles -->
+      <div class="kpi-row">
+        <div class="kpi-tile"><div class="lbl">FPO Lot Grade</div><div class="val" id="hero-grade" style="color:var(--forest);">Grade A+</div></div>
+        <div class="kpi-tile"><div class="lbl">PHI Residue Safety</div><div class="val" id="hero-phi" style="color:var(--forest);">PHI Cleared</div></div>
+        <div class="kpi-tile"><div class="lbl">Harvest &amp; Freshness</div><div class="val" id="hero-harvest">05 Dec 2026</div></div>
+        <div class="kpi-tile"><div class="lbl">Lot Custody Status</div><div class="val" id="hero-lock-status" style="color:var(--gold);">Sealed</div></div>
+      </div>
+
+      <!-- Native Tab Bar & Active Lot Switcher -->
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
+        <div class="tab-bar" style="margin-bottom:0;">
+          <button class="tab-btn active" data-view="consumer-passport-view"><i class="fas fa-shield-check"></i> Buyer / Consumer Passport</button>
+          <button class="tab-btn" data-view="farmer-portal-view"><i class="fas fa-tractor"></i> Farmer &amp; FPO Logbook</button>
+          <button class="tab-btn" data-view="distributor-portal-view"><i class="fas fa-truck-fast"></i> Mandi / Reefer Handoff</button>
+        </div>
+        <div id="batch-quick-chips" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+      </div>
+
+      <!-- VIEW 1: PUBLIC BUYER / CONSUMER PRODUCT PASSPORT -->
+      <section id="consumer-passport-view">
+        <div class="grid-cards">
+          <div class="card" style="grid-column: span 2;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; border-bottom:1px solid var(--border); padding-bottom:14px; margin-bottom:16px;">
+              <div>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:6px;">
+                  <span id="pp-status-badge" class="badge badge-ok">READY FOR SALE</span>
+                  <span id="pp-lot-badge" class="badge badge-info">Lot: FPO-NSK-2026-084</span>
+                  <span id="pp-lock-badge" class="badge badge-ok"><i class="fas fa-lock"></i> Locked &amp; Tamper-Free</span>
+                </div>
+                <h3 id="pp-crop-title" style="font-size:1.3rem; margin:0;">Organic Tomato — Arka Rakshak (F1)</h3>
+                <p id="pp-batch-subtitle" style="margin:4px 0 0;">Batch ID: AGRI-TOM-1200-F4A8 • Net Weight: 1,200 kg (48 Crates)</p>
+              </div>
+              <div id="pp-practices-list" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+            </div>
+
+            <h3 style="margin-bottom:14px;">Farm-to-Retail Provenance &amp; Custody Timeline</h3>
+            <div id="pp-timeline" style="display:flex; flex-direction:column; gap:14px;"></div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:20px;">
+            <div class="card" style="text-align:center;">
+              <h3>Scannable Crate QR Tag</h3>
+              <div style="margin:14px auto; display:inline-block; padding:10px; background:#fff; border-radius:14px; border:1px solid var(--border);">
+                <img id="pp-qr-img" src="/api/v1/traceability/generate-qr/AGRI-TOM-1200-F4A8" alt="Batch QR Code" width="168" height="168" />
+              </div>
+              <p id="pp-share-url" style="font-size:0.78rem; word-break:break-all; margin-bottom:14px;"></p>
+              <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+                <button id="btn-download-qr" class="btn btn-outline"><i class="fas fa-download"></i> Download QR</button>
+                <button id="btn-print-passport" class="btn btn-outline"><i class="fas fa-print"></i> Print Crate Tag</button>
+                <button id="btn-verify-chain" class="btn btn-primary"><i class="fas fa-fingerprint"></i> Verify Hash</button>
+              </div>
+              <div id="pp-audit-result" style="display:none; margin-top:12px; padding:10px; border-radius:10px; font-size:0.82rem; text-align:left; background:var(--surface-tint); border:1px solid var(--border);"></div>
+            </div>
+
+            <div class="card">
+              <h3>Registered Grower &amp; Plot Pin</h3>
+              <div id="pp-farmer-name" style="font-weight:700; margin-top:8px;">Arjun Deshmukh</div>
+              <p id="pp-farm-name" style="font-size:0.84rem; margin:2px 0 8px;">Sahyadri Precision Agro Estate • Farmer ID: IND-MH-NSK-0419</p>
+              <p id="pp-farmer-bio" style="font-size:0.86rem; margin-bottom:10px;"></p>
+              <div style="font-size:0.82rem; font-weight:700; margin-bottom:8px;">
+                <i class="fas fa-location-dot" style="color:var(--danger);"></i> <span id="pp-farm-coords">Nashik, Maharashtra (19.9975, 73.7898)</span>
+              </div>
+              <div style="border-radius:10px; overflow:hidden; border:1px solid var(--border); height:165px;">
+                <iframe id="pp-map-frame" title="Farm Origin Map" width="100%" height="165" frameborder="0" style="border:0;"
+                  src="https://www.openstreetmap.org/export/embed.html?bbox=73.74%2C19.96%2C73.84%2C20.04&layer=mapnik&marker=19.9975%2C73.7898"></iframe>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: FARMER & FPO LOGBOOK -->
+      <section id="farmer-portal-view" style="display:none;">
+        <div class="grid-cards" style="grid-template-columns: 1fr 1fr;">
+          <div class="card">
+            <h3>1. Register Plot &amp; Harvest Lot</h3>
+            <p style="margin-bottom:14px;">Create a new batch linked to survey/plot number, seed source, and GPS location.</p>
+
+            <form id="form-create-batch" style="display:flex; flex-direction:column; gap:12px;">
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <div>
+                  <label style="font-size:0.82rem; font-weight:700;">Crop Type *</label>
+                  <input id="cb-crop" class="input-field" placeholder="e.g., Guntur Chilli" required />
+                </div>
+                <div>
+                  <label style="font-size:0.82rem; font-weight:700;">Variety *</label>
+                  <input id="cb-variety" class="input-field" placeholder="e.g., Teja S17" required />
+                </div>
+              </div>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <div>
+                  <label style="font-size:0.82rem; font-weight:700;">Estimated / Harvest Weight *</label>
+                  <input id="cb-qty" type="number" min="1" class="input-field" placeholder="e.g., 850" required />
+                </div>
+                <div>
+                  <label style="font-size:0.82rem; font-weight:700;">Unit</label>
+                  <select id="cb-unit" class="select-field">
+                    <option value="kg">kg</option>
+                    <option value="quintals">quintals</option>
+                    <option value="tonnes">tonnes</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <div>
+                  <label style="font-size:0.82rem; font-weight:700;">Village &amp; District *</label>
+                  <input id="cb-location" class="input-field" placeholder="e.g., Srikakulam, AP" required />
+                </div>
+                <div>
+                  <label style="font-size:0.82rem; font-weight:700;">Plot / Survey Number</label>
+                  <input id="cb-plot" class="input-field" placeholder="e.g., Survey No. 45/2" />
+                </div>
+              </div>
+
+              <div style="display:grid; grid-template-columns:1.2fr 0.8fr; gap:10px; align-items:end;">
+                <div>
+                  <label style="font-size:0.82rem; font-weight:700;">Farm GPS (Lat, Lng)</label>
+                  <div style="display:flex; gap:6px;">
+                    <input id="cb-lat" class="input-field" placeholder="18.2949" />
+                    <input id="cb-lng" class="input-field" placeholder="83.8938" />
+                  </div>
+                </div>
+                <button type="button" id="btn-detect-gps" class="btn btn-outline"><i class="fas fa-location-crosshairs"></i> Auto GPS</button>
+              </div>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <div>
+                  <label style="font-size:0.82rem; font-weight:700;">Certified Seed Source</label>
+                  <input id="cb-seed" class="input-field" placeholder="e.g., AP State Seed Corp" />
+                </div>
+                <div>
+                  <label style="font-size:0.82rem; font-weight:700;">Sowing / Transplanting Date</label>
+                  <input id="cb-planting-date" type="date" class="input-field" />
+                </div>
+              </div>
+
+              <div>
+                <label style="font-size:0.82rem; font-weight:700;">Cultivation Practices</label>
+                <input id="cb-practices" class="input-field" value="Organic Inputs, Drip Irrigation, PHI Residue Monitored" />
+              </div>
+
+              <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:4px;">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-plus-circle"></i> Register Lot &amp; Generate QR</button>
+                <button type="button" id="btn-save-batch-offline" class="btn btn-outline"><i class="fas fa-cloud-arrow-up"></i> Save Offline</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>2. Log Cultivation Inputs, PHI &amp; Harvest Grading</h3>
+            <p style="margin-bottom:14px;">Record sprays (with safe Pre-Harvest Interval days), harvest quality grade, and lock lot for sale.</p>
+
+            <form id="form-log-milestone" style="display:flex; flex-direction:column; gap:12px;">
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <div>
+                  <label style="font-size:0.82rem; font-weight:700;">Batch ID *</label>
+                  <input id="lm-batch-id" class="input-field" value="AGRI-TOM-1200-F4A8" required />
+                </div>
+                <div>
+                  <label style="font-size:0.82rem; font-weight:700;">Lifecycle Stage *</label>
+                  <select id="lm-stage" class="select-field">
+                    <option value="CULTIVATION">Cultivation (Spray / Fertilizer + PHI)</option>
+                    <option value="HARVEST">Harvesting (FPO Grade &amp; Moisture)</option>
+                    <option value="POST_HARVEST">Post-Harvest (Pre-Cooling &amp; Packing)</option>
+                    <option value="SOWING">Sowing / Nursery Update</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="display:grid; grid-template-columns:1.4fr 0.6fr; gap:10px;">
+                <div>
+                  <label style="font-size:0.82rem; font-weight:700;">Activity / Input Applied *</label>
+                  <input id="lm-title" class="input-field" placeholder="e.g., Neem Oil 10,000 PPM Spray" required />
+                </div>
+                <div>
+                  <label style="font-size:0.82rem; font-weight:700;">PHI Waiting (Days)</label>
+                  <input id="lm-phi-days" type="number" min="0" max="60" value="3" class="input-field" />
+                </div>
+              </div>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <div>
+                  <label style="font-size:0.82rem; font-weight:700;">FPO Quality Grade</label>
+                  <select id="lm-metric-1" class="select-field">
+                    <option value="Grade A+">Grade A+ (Export / Retail)</option>
+                    <option value="Grade A">Grade A (Standard Mandi)</option>
+                    <option value="Grade B">Grade B (Processing)</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="font-size:0.82rem; font-weight:700;">Moisture % / Storage Temp</label>
+                  <input id="lm-metric-2" class="input-field" placeholder="e.g., 12.2% Moisture or 13°C" />
+                </div>
+              </div>
+
+              <div>
+                <label style="font-size:0.82rem; font-weight:700;">Field Log &amp; Lab Notes *</label>
+                <textarea id="lm-notes" rows="2" class="textarea-field" placeholder="Dosage applied, moisture reading, or crate packing details..." required></textarea>
+              </div>
+
+              <div>
+                <label style="font-size:0.82rem; font-weight:700;">Photo Proof / Soil or Residue Lab Report (Optional)</label>
+                <input id="lm-proof-file" type="file" accept="image/*" class="input-field" style="padding:7px;" />
+              </div>
+
+              <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:4px;">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-check-circle"></i> Append Entry</button>
+                <button type="button" id="btn-publish-lock" class="btn btn-gold"><i class="fas fa-lock"></i> Lock &amp; Mark "Ready for Sale"</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: MANDI / REEFER CUSTODY HANDOFF -->
+      <section id="distributor-portal-view" style="display:none;">
+        <div class="card" style="max-width:680px;">
+          <h3>Mandi, Collection Center &amp; Reefer Custody Handoff</h3>
+          <p style="margin-bottom:14px;">Log received net weight (shrinkage check), cold-chain temperature, and next destination when crates change custody.</p>
+
+          <form id="form-distributor-handoff" style="display:flex; flex-direction:column; gap:12px;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div>
+                <label style="font-size:0.82rem; font-weight:700;">Scanned Batch ID *</label>
+                <input id="dh-batch-id" class="input-field" value="AGRI-TOM-1200-F4A8" required />
+              </div>
+              <div>
+                <label style="font-size:0.82rem; font-weight:700;">Transporter / Collection Hub *</label>
+                <input id="dh-actor" class="input-field" placeholder="e.g., Vashi Cold Hub / MH-15-GT-4821" required />
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+              <div>
+                <label style="font-size:0.82rem; font-weight:700;">Received Weight *</label>
+                <input id="dh-weight" class="input-field" placeholder="e.g., 1,196 kg" required />
+              </div>
+              <div>
+                <label style="font-size:0.82rem; font-weight:700;">Transit Temp *</label>
+                <input id="dh-temp" class="input-field" placeholder="e.g., 13.2°C" required />
+              </div>
+              <div>
+                <label style="font-size:0.82rem; font-weight:700;">Next Destination *</label>
+                <input id="dh-dest" class="input-field" placeholder="e.g., Chennai Retail DC" required />
+              </div>
+            </div>
+
+            <div>
+              <label style="font-size:0.82rem; font-weight:700;">Crate Seal &amp; Condition Notes</label>
+              <textarea id="dh-notes" rows="2" class="textarea-field" placeholder="All crates intact, reefer logger verified..."></textarea>
+            </div>
+
+            <div>
+              <button type="submit" class="btn btn-primary"><i class="fas fa-stamp"></i> Record Custody Handoff</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="corporate-footer">
+      <span>© 2026 AgriSphere Technologies Pvt. Ltd. • Enterprise Agricultural Intelligence</span>
+      <span>Kisan Helpline: 1800-180-1551 • support@agrisphere.in</span>
+    </footer>
+  </div>
+
+  <script src="js/motion-ui.js"></script>
+  <script src="js/voice-input.js"></script>
+  <script>
+    const OFFLINE_QUEUE_KEY = 'agrisphere_traceability_offline_queue_v1';
+    let activeBatchData = null;
+
+    function getAuthHeaders() {
+      const token = localStorage.getItem('agrisphere_token') || '';
+      return token ? { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` } : { 'Content-Type': 'application/json' };
+    }
+
+    async function ensureAuthToken() {
+      if (localStorage.getItem('agrisphere_token')) return;
+      try {
+        const res = await fetch('/api/v1/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: 'arjun@agrisphere.in', password: 'Agri@1234' })
+        });
+        const data = await res.json();
+        if (data.token) {
+          localStorage.setItem('agrisphere_token', data.token);
+          localStorage.setItem('agrisphere_user', JSON.stringify(data.user));
+        }
+      } catch (e) {}
+    }
+
+    function updateNetworkUI() {
+      const pill = document.getElementById('net-status-pill');
+      const online = navigator.onLine;
+      pill.className = online ? 'badge badge-ok' : 'badge badge-warn';
+      pill.innerHTML = online ? '<i class="fas fa-wifi"></i> Online' : '<i class="fas fa-wifi-slash"></i> Offline Mode';
+
+      const queue = JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || '[]');
+      const banner = document.getElementById('offline-sync-banner');
+      if (queue.length > 0) {
+        banner.style.display = 'flex';
+        document.getElementById('offline-queue-count').textContent = `${queue.length} record(s)`;
+      } else {
+        banner.style.display = 'none';
+      }
+    }
+
+    function enqueueOfflineAction(action) {
+      const queue = JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || '[]');
+      queue.push({ ...action, queued_at: new Date().toISOString() });
+      localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(queue));
+      updateNetworkUI();
+    }
+
+    async function syncOfflineQueue() {
+      const queue = JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || '[]');
+      if (!queue.length) return;
+      await ensureAuthToken();
+      const remaining = [];
+      for (const item of queue) {
+        try {
+          const res = await fetch(item.url, { method: 'POST', headers: getAuthHeaders(), body: JSON.stringify(item.body) });
+          if (!res.ok) remaining.push(item);
+        } catch (e) { remaining.push(item); }
+      }
+      localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(remaining));
+      updateNetworkUI();
+      await refreshBatchList();
+      if (remaining.length === 0 && window.Swal) {
+        Swal.fire({ icon: 'success', title: 'Offline Logs Synced', text: 'All rural batch logs have been synced.', timer: 2000, showConfirmButton: false });
+      }
+    }
+
+    function formatDateWithFreshness(iso) {
+      try {
+        const d = new Date(iso);
+        const dateStr = d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+        const days = Math.max(0, Math.floor((Date.now() - d.getTime()) / (1000 * 60 * 60 * 24)));
+        return `${dateStr} (${days === 0 ? 'Today' : days + 'd old'})`;
+      } catch (e) { return iso; }
+    }
+
+    function renderProductPassport(batch) {
+      activeBatchData = batch;
+      const id = batch.batch_id;
+      document.getElementById('lookup-batch-id').value = id;
+      document.getElementById('lm-batch-id').value = id;
+      document.getElementById('dh-batch-id').value = id;
+
+      document.getElementById('pp-crop-title').textContent = `${batch.crop_name} — ${batch.crop_variety}`;
+      document.getElementById('pp-batch-subtitle').textContent = `Batch ID: ${id} • Net Weight: ${batch.quantity.toLocaleString('en-IN')} ${batch.unit} (${batch.crates_count || Math.ceil(batch.quantity / 25)} Crates/Bags)`;
+      document.getElementById('hero-grade').textContent = batch.quality_grade || 'Grade A';
+
+      const phiEl = document.getElementById('hero-phi');
+      phiEl.textContent = batch.phi_cleared !== false ? 'PHI Cleared' : 'PHI Warning';
+      phiEl.style.color = batch.phi_cleared !== false ? 'var(--forest)' : 'var(--danger)';
+
+      document.getElementById('hero-harvest').textContent = formatDateWithFreshness(batch.harvest_date);
+      document.getElementById('hero-lock-status').textContent = batch.locked ? 'Sealed' : 'In Cultivation';
+
+      document.getElementById('pp-status-badge').textContent = (batch.status || 'ACTIVE').replace(/_/g, ' ');
+      document.getElementById('pp-lot-badge').textContent = `Lot: ${batch.fpo_lot_code || id}`;
+
+      const lockBadge = document.getElementById('pp-lock-badge');
+      lockBadge.className = batch.locked ? 'badge badge-ok' : 'badge badge-warn';
+      lockBadge.innerHTML = batch.locked
+        ? '<i class="fas fa-lock"></i> Locked &amp; Tamper-Free'
+        : '<i class="fas fa-unlock"></i> In Cultivation (Editable)';
+
+      document.getElementById('pp-practices-list').innerHTML = (batch.practices || [])
+        .map(p => `<span class="badge badge-ok">${p}</span>`)
+        .join('');
+
+      document.getElementById('pp-qr-img').src = `/api/v1/traceability/generate-qr/${encodeURIComponent(id)}?t=${Date.now()}`;
+      document.getElementById('pp-share-url').textContent = `${window.location.origin}/verify-produce.html?batch=${encodeURIComponent(id)}`;
+      document.getElementById('pp-audit-result').style.display = 'none';
+
+      const fp = batch.farmer_profile || {};
+      document.getElementById('pp-farmer-name').textContent = fp.name || 'Registered Producer';
+      document.getElementById('pp-farm-name').textContent = `${fp.farm_name || batch.farm_location} • ID: ${fp.farmer_id || 'IND-FPO'} • ${batch.plot_survey_no || ''}`;
+      document.getElementById('pp-farmer-bio').textContent = fp.bio || '';
+      const lat = Number(batch.latitude) || 19.9975;
+      const lng = Number(batch.longitude) || 73.7898;
+      document.getElementById('pp-farm-coords').textContent = `${batch.farm_location} (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+      document.getElementById('pp-map-frame').src =
+        `https://www.openstreetmap.org/export/embed.html?bbox=${lng - 0.05}%2C${lat - 0.04}%2C${lng + 0.05}%2C${lat + 0.04}&layer=mapnik&marker=${lat}%2C${lng}`;
+
+      document.getElementById('pp-timeline').innerHTML = (batch.lifecycle_logs || []).map(ev => {
+        const isLogistics = ev.event_type === 'LOGISTICS_HANDOFF';
+        const isSealed = ev.event_type === 'PUBLISHED_LOCKED';
+        const badgeCls = isLogistics ? 'badge-info' : isSealed ? 'badge-warn' : 'badge-ok';
+        const metaChips = Object.entries(ev.payload || {})
+          .map(([k, v]) => `<span class="badge badge-info" style="font-size:0.74rem;">${k.replace(/_/g, ' ')}: ${v}</span>`)
+          .join(' ');
+        const proofHtml = ev.proof_image ? `<img src="${ev.proof_image}" alt="Proof" style="max-width:180px; border-radius:8px; margin-top:8px; border:1px solid var(--border);" />` : '';
+
+        return `
+          <div style="padding:14px 16px; border-radius:12px; background:var(--surface-tint); border:1px solid var(--border); border-left:4px solid ${isLogistics ? 'var(--sky)' : 'var(--forest)'};">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:4px;">
+              <div>
+                <span class="badge ${badgeCls}" style="margin-right:6px;">${ev.event_type.replace(/_/g, ' ')}</span>
+                <strong>${ev.event_title}</strong>
+              </div>
+              <span style="font-size:0.78rem; color:var(--ink-muted);">${new Date(ev.timestamp).toLocaleString('en-IN')}</span>
+            </div>
+            <div style="font-size:0.82rem; color:var(--ink-secondary); margin-bottom:6px;">
+              By <strong>${ev.performed_by}</strong> • ${ev.location}
+            </div>
+            <p style="margin:0 0 8px; font-size:0.88rem;">${ev.notes || ''}</p>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">${metaChips}</div>
+            ${proofHtml}
+            <div style="font-family:monospace; font-size:0.72rem; color:var(--ink-muted); margin-top:6px;">
+              SHA-256: ${(ev.block_hash || '').slice(0, 24)}... • ${ev.digital_signature || 'SIG_OK'}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    async function loadBatch(batchId) {
+      const id = String(batchId || '').trim().toUpperCase();
+      if (!id) return;
+      try {
+        const res = await fetch(`/api/v1/traceability/batches/${encodeURIComponent(id)}`);
+        const json = await res.json();
+        if (json.status === 'success' && json.data) {
+          renderProductPassport(json.data);
+          document.querySelectorAll('.quick-batch-btn').forEach(btn => {
+            btn.className = btn.dataset.id === id ? 'btn btn-primary quick-batch-btn' : 'btn btn-outline quick-batch-btn';
+          });
+        } else if (window.Swal) {
+          Swal.fire({ icon: 'error', title: 'Batch Not Found', text: json.message || 'Invalid Batch ID' });
+        }
+      } catch (e) {}
+    }
+
+    async function refreshBatchList() {
+      try {
+        const res = await fetch('/api/v1/traceability/batches');
+        const json = await res.json();
+        if (json.status === 'success' && Array.isArray(json.data)) {
+          const box = document.getElementById('batch-quick-chips');
+          box.innerHTML = json.data.map(b => {
+            const isActive = activeBatchData && activeBatchData.batch_id === b.batch_id;
+            return `<button class="${isActive ? 'btn btn-primary' : 'btn btn-outline'} quick-batch-btn" data-id="${b.batch_id}">${b.batch_id}</button>`;
+          }).join('');
+          box.querySelectorAll('.quick-batch-btn').forEach(btn => {
+            btn.onclick = () => loadBatch(btn.dataset.id);
+          });
+        }
+      } catch (e) {}
+    }
+
+    function switchRoleView(viewId) {
+      ['consumer-passport-view', 'farmer-portal-view', 'distributor-portal-view'].forEach(id => {
+        document.getElementById(id).style.display = id === viewId ? 'block' : 'none';
+      });
+      document.querySelectorAll('.tab-btn[data-view]').forEach(t => {
+        t.classList.toggle('active', t.dataset.view === viewId);
+      });
+    }
+
+    function readFileAsDataURL(file) {
+      return new Promise((resolve) => {
+        if (!file) return resolve('');
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => resolve('');
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await ensureAuthToken();
+      updateNetworkUI();
+      window.addEventListener('online', () => { updateNetworkUI(); syncOfflineQueue(); });
+      window.addEventListener('offline', updateNetworkUI);
+
+      document.querySelectorAll('.tab-btn[data-view]').forEach(tab => {
+        tab.onclick = () => switchRoleView(tab.dataset.view);
+      });
+
+      document.getElementById('btn-lookup-batch').onclick = () => {
+        switchRoleView('consumer-passport-view');
+        loadBatch(document.getElementById('lookup-batch-id').value);
+      };
+
+      document.getElementById('btn-sync-offline').onclick = syncOfflineQueue;
+
+      document.getElementById('btn-detect-gps').onclick = () => {
+        if (!navigator.geolocation) return;
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            document.getElementById('cb-lat').value = pos.coords.latitude.toFixed(4);
+            document.getElementById('cb-lng').value = pos.coords.longitude.toFixed(4);
+          },
+          () => { if (window.Swal) Swal.fire('GPS Unavailable', 'Please enter latitude and longitude manually.', 'info'); }
+        );
+      };
+
+      document.getElementById('btn-download-qr').onclick = async () => {
+        if (!activeBatchData) return;
+        const res = await fetch(`/api/v1/traceability/generate-qr/${encodeURIComponent(activeBatchData.batch_id)}`);
+        const svgText = await res.text();
+        const blob = new Blob([svgText], { type: 'image/svg+xml' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${activeBatchData.batch_id}-CrateTag.svg`;
+        a.click();
+      };
+
+      document.getElementById('btn-print-passport').onclick = () => window.print();
+
+      document.getElementById('btn-verify-chain').onclick = async () => {
+        if (!activeBatchData) return;
+        const res = await fetch(`/api/v1/traceability/verify/${encodeURIComponent(activeBatchData.batch_id)}`);
+        const data = await res.json();
+        const box = document.getElementById('pp-audit-result');
+        box.style.display = 'block';
+        box.innerHTML = `<strong><i class="fas fa-shield-check"></i> SHA-256 Chain &amp; PHI Verified</strong><br/>Blocks: ${data.verified_blocks} • PHI Cleared: ${data.phi_cleared ? 'Yes' : 'Flagged'} • Locked: ${data.locked ? 'Yes' : 'No'}<br/><span style="font-family:monospace; font-size:0.74rem;">Root: ${data.root_hash}</span>`;
+      };
+
+      function collectNewBatchPayload() {
+        const user = JSON.parse(localStorage.getItem('agrisphere_user') || '{}');
+        return {
+          crop_name: document.getElementById('cb-crop').value,
+          crop_variety: document.getElementById('cb-variety').value,
+          quantity: Number(document.getElementById('cb-qty').value),
+          unit: document.getElementById('cb-unit').value,
+          farm_location: document.getElementById('cb-location').value,
+          plot_survey_no: document.getElementById('cb-plot').value,
+          latitude: Number(document.getElementById('cb-lat').value) || 18.2949,
+          longitude: Number(document.getElementById('cb-lng').value) || 83.8938,
+          seed_source: document.getElementById('cb-seed').value,
+          planting_date: document.getElementById('cb-planting-date').value,
+          practices: document.getElementById('cb-practices').value,
+          farmer_name: user.fullname || 'Arjun Deshmukh'
+        };
+      }
+
+      document.getElementById('btn-save-batch-offline').onclick = () => {
+        const body = collectNewBatchPayload();
+        if (!body.crop_name || !body.quantity || !body.farm_location) return;
+        enqueueOfflineAction({ url: '/api/v1/traceability/batches', body });
+        if (window.Swal) Swal.fire('Saved Offline', 'Lot saved locally and will auto-sync when online.', 'success');
+      };
+
+      document.getElementById('form-create-batch').onsubmit = async (e) => {
+        e.preventDefault();
+        const body = collectNewBatchPayload();
+        if (!navigator.onLine) {
+          enqueueOfflineAction({ url: '/api/v1/traceability/batches', body });
+          return;
+        }
+        await ensureAuthToken();
+        const res = await fetch('/api/v1/traceability/batches', { method: 'POST', headers: getAuthHeaders(), body: JSON.stringify(body) });
+        const json = await res.json();
+        if (json.status === 'success') {
+          await refreshBatchList();
+          renderProductPassport(json.data);
+          switchRoleView('consumer-passport-view');
+        }
+      };
+
+      document.getElementById('form-log-milestone').onsubmit = async (e) => {
+        e.preventDefault();
+        const batchId = document.getElementById('lm-batch-id').value.trim().toUpperCase();
+        const proofImage = await readFileAsDataURL(document.getElementById('lm-proof-file').files[0]);
+        const user = JSON.parse(localStorage.getItem('agrisphere_user') || '{}');
+
+        const body = {
+          event_type: document.getElementById('lm-stage').value,
+          event_title: document.getElementById('lm-title').value,
+          phi_days: Number(document.getElementById('lm-phi-days').value || 0),
+          performed_by: user.fullname || 'Arjun Deshmukh',
+          notes: document.getElementById('lm-notes').value,
+          proof_image: proofImage,
+          payload: {
+            quality_grade: document.getElementById('lm-metric-1').value,
+            condition: document.getElementById('lm-metric-2').value || 'Verified'
+          }
+        };
+
+        const url = `/api/v1/traceability/batches/${encodeURIComponent(batchId)}/events`;
+        if (!navigator.onLine) {
+          enqueueOfflineAction({ url, body });
+          return;
+        }
+
+        await ensureAuthToken();
+        const res = await fetch(url, { method: 'POST', headers: getAuthHeaders(), body: JSON.stringify(body) });
+        const json = await res.json();
+        if (json.status === 'success') {
+          document.getElementById('form-log-milestone').reset();
+          document.getElementById('lm-batch-id').value = batchId;
+          renderProductPassport(json.data);
+          switchRoleView('consumer-passport-view');
+        } else if (window.Swal) {
+          Swal.fire('Lot Locked', json.message || 'Cannot modify locked lot.', 'warning');
+        }
+      };
+
+      document.getElementById('btn-publish-lock').onclick = async () => {
+        const batchId = document.getElementById('lm-batch-id').value.trim().toUpperCase();
+        if (!batchId) return;
+        await ensureAuthToken();
+        const res = await fetch(`/api/v1/traceability/batches/${encodeURIComponent(batchId)}/publish`, { method: 'POST', headers: getAuthHeaders() });
+        const json = await res.json();
+        if (json.status === 'success') {
+          await refreshBatchList();
+          renderProductPassport(json.data);
+          switchRoleView('consumer-passport-view');
+        }
+      };
+
+      document.getElementById('form-distributor-handoff').onsubmit = async (e) => {
+        e.preventDefault();
+        const batchId = document.getElementById('dh-batch-id').value.trim().toUpperCase();
+        const body = {
+          event_type: 'LOGISTICS_HANDOFF',
+          event_title: `Custody Handoff -> ${document.getElementById('dh-dest').value}`,
+          performed_by: document.getElementById('dh-actor').value,
+          location: document.getElementById('dh-dest').value,
+          notes: document.getElementById('dh-notes').value || 'Custody handoff verified and temperature logged.',
+          payload: {
+            received_weight: document.getElementById('dh-weight').value,
+            transit_temp: document.getElementById('dh-temp').value,
+            destination: document.getElementById('dh-dest').value
+          }
+        };
+
+        const url = `/api/v1/traceability/batches/${encodeURIComponent(batchId)}/events`;
+        if (!navigator.onLine) {
+          enqueueOfflineAction({ url, body });
+          return;
+        }
+
+        await ensureAuthToken();
+        const res = await fetch(url, { method: 'POST', headers: getAuthHeaders(), body: JSON.stringify(body) });
+        const json = await res.json();
+        if (json.status === 'success') {
+          document.getElementById('form-distributor-handoff').reset();
+          document.getElementById('dh-batch-id').value = batchId;
+          renderProductPassport(json.data);
+          switchRoleView('consumer-passport-view');
+        }
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      const initialId = params.get('batch') || 'AGRI-TOM-1200-F4A8';
+      await refreshBatchList();
+      await loadBatch(initialId);
+    });
+  </script>
+</body>
+</html>

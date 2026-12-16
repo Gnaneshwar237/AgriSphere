@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In or Register | AgriSphere</title>
+  <link rel="stylesheet" href="css/agrisphere.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+  
+  <aside class="app-sidebar" id="appSidebar">
+    <a href="index.html" class="brand-lockup">
+      <span class="brand-emblem"><i class="fas fa-seedling"></i></span>
+      <div>
+        <div class="brand-title">AgriSphere</div>
+        <div class="brand-sub">Agri-Intelligence</div>
+      </div>
+    </a>
+    <nav class="side-nav">
+      <div class="nav-section-label">OPERATIONS</div><a href="index.html" class="side-link"><i class="fas fa-compass"></i><span>Executive Overview</span></a><a href="monitoring.html" class="side-link"><i class="fas fa-satellite-dish"></i><span>IoT Field Sensors</span></a><a href="kisanmitra_rag.html" class="side-link"><i class="fas fa-stethoscope"></i><span>KisanMitra RAG</span></a><div class="nav-section-label">SUPPLY CHAIN</div><a href="verify-produce.html" class="side-link"><i class="fas fa-qrcode"></i><span>Produce Traceability</span></a><a href="warehouse_control.html" class="side-link"><i class="fas fa-warehouse"></i><span>Warehouse Control</span></a><a href="logistics_hub.html" class="side-link"><i class="fas fa-truck-fast"></i><span>Cold-Chain Logistics</span></a><div class="nav-section-label">AGRONOMY</div><a href="pest_suite.html" class="side-link"><i class="fas fa-leaf"></i><span>IPM Pest Suite</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="auth.html" class="side-link"><i class="fas fa-user-shield"></i><span>Sign In / Register</span></a>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    
+    <header class="utility-header">
+      <div class="header-breadcrumb">
+        <button id="mobileMenuBtn" class="mobile-nav-btn" aria-label="Menu"><i class="fas fa-bars"></i></button>
+        <span>AgriSphere Workspace</span>
+        <span style="opacity:0.4;">/</span>
+        <strong style="color:var(--ink);">Account Access</strong>
+      </div>
+      <div class="header-controls">
+        <button id="themeToggleBtn" class="btn btn-outline" title="Switch Light / Dark Theme"><i class="fas fa-circle-half-stroke"></i> Theme</button>
+        <div id="nav-auth-slot" style="display:flex; gap:8px; align-items:center;">
+          <a href="auth.html" class="btn btn-outline">Sign In</a>
+          <a href="auth.html" class="btn btn-primary">Register</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-container" style="display:flex; align-items:center; justify-content:center;">
+      <div class="card" style="max-width:500px; width:100%; padding:34px;">
+        <div style="margin-bottom:22px;">
+          <span class="badge badge-ok" style="margin-bottom:8px;">Stakeholder Identity Portal</span>
+          <h2 id="auth-heading" style="font-family:'Fraunces',serif; font-size:1.65rem;">Sign In to AgriSphere</h2>
+          <p>Access live IoT field telemetry, cryptographic produce passports, and KisanMitra RAG advisories.</p>
+        </div>
+
+        <div class="tab-bar" style="margin-bottom:22px;">
+          <button id="tab-login" class="tab-btn active" onclick="switchAuthTab('login')">Sign In</button>
+          <button id="tab-register" class="tab-btn" onclick="switchAuthTab('register')">Create Account</button>
+        </div>
+
+        <form id="login-form" onsubmit="handleLogin(event)" style="display:flex; flex-direction:column; gap:14px;">
+          <div>
+            <label style="font-size:0.83rem; font-weight:700;">Email Address</label>
+            <input type="email" id="login-email" class="input-field" value="arjun@agrisphere.in" required />
+          </div>
+          <div>
+            <label style="font-size:0.83rem; font-weight:700;">Password</label>
+            <input type="password" id="login-password" class="input-field" value="Agri@1234" required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="justify-content:center; padding:12px;">
+            <i class="fas fa-right-to-bracket"></i> Sign In
+          </button>
+          <p style="font-size:0.8rem; text-align:center;">Demo credentials pre-filled (<code>arjun@agrisphere.in</code> / <code>Agri@1234</code>).</p>
+        </form>
+
+        <form id="register-form" onsubmit="handleRegister(event)" style="display:none; flex-direction:column; gap:14px;">
+          <div>
+            <label style="font-size:0.83rem; font-weight:700;">Full Name</label>
+            <input type="text" id="reg-name" class="input-field" placeholder="e.g., Karthik Subramanian" required />
+          </div>
+          <div>
+            <label style="font-size:0.83rem; font-weight:700;">Email Address</label>
+            <input type="email" id="reg-email" class="input-field" placeholder="name@domain.com" required />
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div>
+              <label style="font-size:0.83rem; font-weight:700;">Role</label>
+              <select id="reg-role" class="select-field">
+                <option value="Farmer">Farmer / Producer</option>
+                <option value="FPO Manager">FPO Manager</option>
+                <option value="Enterprise Buyer">Enterprise Buyer</option>
+                <option value="Agronomist">Agronomist</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.83rem; font-weight:700;">State / Region</label>
+              <input type="text" id="reg-region" class="input-field" placeholder="e.g., Tamil Nadu" required />
+            </div>
+          </div>
+          <div>
+            <label style="font-size:0.83rem; font-weight:700;">Password (min 6 characters)</label>
+            <input type="password" id="reg-password" class="input-field" placeholder="Create strong password" required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="justify-content:center; padding:12px;">
+            <i class="fas fa-user-plus"></i> Create Account
+          </button>
+        </form>
+      </div>
+    </main>
+    
+    <footer class="corporate-footer">
+      <span>© 2026 AgriSphere Technologies Pvt. Ltd. • Enterprise Agricultural Intelligence</span>
+      <span>Kisan Helpline: 1800-180-1551 • support@agrisphere.in</span>
+    </footer>
+
+  </div>
+
+  <script src="js/motion-ui.js"></script>
+  <script>
+    function switchAuthTab(mode) {
+      const isLogin = mode === 'login';
+      document.getElementById('login-form').style.display = isLogin ? 'flex' : 'none';
+      document.getElementById('register-form').style.display = isLogin ? 'none' : 'flex';
+      document.getElementById('tab-login').classList.toggle('active', isLogin);
+      document.getElementById('tab-register').classList.toggle('active', !isLogin);
+      document.getElementById('auth-heading').textContent = isLogin ? 'Sign In to AgriSphere' : 'Create AgriSphere Account';
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+      const res = await fetch('/api/v1/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (!res.ok) { Swal.fire('Authentication Failed', data.message || 'Check credentials.', 'error'); return; }
+      localStorage.setItem('agrisphere_token', data.token);
+      localStorage.setItem('agrisphere_user', JSON.stringify(data.user));
+      Swal.fire({ title: `Welcome back, ${data.user.fullname}!`, icon: 'success', timer: 1200, showConfirmButton: false })
+        .then(() => { window.location.href = 'index.html'; });
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const payload = {
+        fullname: document.getElementById('reg-name').value,
+        email: document.getElementById('reg-email').value,
+        role: document.getElementById('reg-role').value,
+        region: document.getElementById('reg-region').value,
+        password: document.getElementById('reg-password').value
+      };
+      const res = await fetch('/api/v1/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) { Swal.fire('Registration Error', data.message || 'Unable to register.', 'error'); return; }
+      localStorage.setItem('agrisphere_token', data.token);
+      localStorage.setItem('agrisphere_user', JSON.stringify(data.user));
+      Swal.fire({ title: 'Account Created!', text: `Signed in as ${data.user.fullname}`, icon: 'success', timer: 1300, showConfirmButton: false })
+        .then(() => { window.location.href = 'index.html'; });
+    }
+  </script>
+</body>
+</html>

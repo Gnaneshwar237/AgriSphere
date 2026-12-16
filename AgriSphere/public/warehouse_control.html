@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Warehouse Control Center | AgriSphere</title>
+  <link rel="stylesheet" href="css/agrisphere.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+  
+  <aside class="app-sidebar" id="appSidebar">
+    <a href="index.html" class="brand-lockup">
+      <span class="brand-emblem"><i class="fas fa-seedling"></i></span>
+      <div>
+        <div class="brand-title">AgriSphere</div>
+        <div class="brand-sub">Agri-Intelligence</div>
+      </div>
+    </a>
+    <nav class="side-nav">
+      <div class="nav-section-label">OPERATIONS</div><a href="index.html" class="side-link"><i class="fas fa-compass"></i><span>Executive Overview</span></a><a href="monitoring.html" class="side-link"><i class="fas fa-satellite-dish"></i><span>IoT Field Sensors</span></a><a href="kisanmitra_rag.html" class="side-link"><i class="fas fa-stethoscope"></i><span>KisanMitra RAG</span></a><div class="nav-section-label">SUPPLY CHAIN</div><a href="verify-produce.html" class="side-link"><i class="fas fa-qrcode"></i><span>Produce Traceability</span></a><a href="warehouse_control.html" class="side-link active"><i class="fas fa-warehouse"></i><span>Warehouse Control</span></a><a href="logistics_hub.html" class="side-link"><i class="fas fa-truck-fast"></i><span>Cold-Chain Logistics</span></a><div class="nav-section-label">AGRONOMY</div><a href="pest_suite.html" class="side-link"><i class="fas fa-leaf"></i><span>IPM Pest Suite</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="auth.html" class="side-link"><i class="fas fa-user-shield"></i><span>Sign In / Register</span></a>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    
+    <header class="utility-header">
+      <div class="header-breadcrumb">
+        <button id="mobileMenuBtn" class="mobile-nav-btn" aria-label="Menu"><i class="fas fa-bars"></i></button>
+        <span>AgriSphere Workspace</span>
+        <span style="opacity:0.4;">/</span>
+        <strong style="color:var(--ink);">Warehouse Control</strong>
+      </div>
+      <div class="header-controls">
+        <button id="themeToggleBtn" class="btn btn-outline" title="Switch Light / Dark Theme"><i class="fas fa-circle-half-stroke"></i> Theme</button>
+        <div id="nav-auth-slot" style="display:flex; gap:8px; align-items:center;">
+          <a href="auth.html" class="btn btn-outline">Sign In</a>
+          <a href="auth.html" class="btn btn-primary">Register</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-container">
+      <div class="page-banner" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+        <div>
+          <h1>Warehouse Control Center</h1>
+          <p>Live SKU tracking, reorder alerts, expiry monitoring, and stock movement logging.</p>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <button class="btn btn-primary" onclick="stockAction('in')">+ Stock In</button>
+          <button class="btn btn-gold" onclick="stockAction('out')">- Stock Out</button>
+        </div>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi-tile"><div class="lbl">Total SKUs</div><div class="val" id="stat-total">0</div></div>
+        <div class="kpi-tile"><div class="lbl">Healthy Stock</div><div class="val" id="stat-healthy" style="color:var(--forest);">0</div></div>
+        <div class="kpi-tile"><div class="lbl">Low / Reorder</div><div class="val" id="stat-low" style="color:var(--gold);">0</div></div>
+        <div class="kpi-tile"><div class="lbl">Expiring (≤30d)</div><div class="val" id="stat-expiring" style="color:var(--danger);">0</div></div>
+      </div>
+
+      <div class="grid-cards">
+        <div class="card" style="grid-column: span 2; overflow-x:auto;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; flex-wrap:wrap;">
+            <h3>Inventory Ledger</h3>
+            <input type="text" id="skuFilter" class="input-field" style="max-width:260px;" placeholder="Filter SKU or item..." oninput="renderInventory()" />
+          </div>
+          <table class="data-table">
+            <thead><tr><th>SKU</th><th>Item</th><th>Category</th><th>Quantity</th><th>Reorder Pt</th><th>Status</th><th>Expiry</th></tr></thead>
+            <tbody id="inventory-body"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Expiry Watchlist (30 Days)</h3>
+          <div id="alerts-container" style="margin-top:14px; display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+      </div>
+    </main>
+    
+    <footer class="corporate-footer">
+      <span>© 2026 AgriSphere Technologies Pvt. Ltd. • Enterprise Agricultural Intelligence</span>
+      <span>Kisan Helpline: 1800-180-1551 • support@agrisphere.in</span>
+    </footer>
+
+  </div>
+
+  <script src="js/motion-ui.js"></script>
+  <script src="js/voice-input.js"></script>
+  <script>
+    let inventoryData = [];
+    async function loadWarehouse() {
+      const [stockJson, expJson] = await Promise.all([
+        (await fetch('/api/v1/warehouse/stock')).json(),
+        (await fetch('/api/v1/warehouse/expiring?days=30')).json()
+      ]);
+      inventoryData = stockJson.data || [];
+      renderInventory();
+      const lowCount = inventoryData.filter(i => i.quantity <= i.reorder_point).length;
+      document.getElementById('stat-total').textContent = inventoryData.length;
+      document.getElementById('stat-low').textContent = lowCount;
+      document.getElementById('stat-healthy').textContent = inventoryData.length - lowCount;
+      document.getElementById('stat-expiring').textContent = (expJson.data || []).length;
+      document.getElementById('alerts-container').innerHTML = (expJson.data || []).map(a =>
+        `<div style="padding:12px; border-left:4px solid var(--gold); background:var(--surface-tint); border-radius:8px;"><strong>${a.item.name}</strong><div style="font-size:0.85rem;">${a.item.sku} • Expires in ${a.days_left} days</div></div>`
+      ).join('') || '<p>No items expiring within 30 days.</p>';
+    }
+    function renderInventory() {
+      const q = (document.getElementById('skuFilter').value || '').toLowerCase();
+      document.getElementById('inventory-body').innerHTML = inventoryData
+        .filter(i => i.name.toLowerCase().includes(q) || i.sku.toLowerCase().includes(q))
+        .map(item => {
+          const isLow = item.quantity <= item.reorder_point;
+          return `<tr><td><strong>${item.sku}</strong></td><td>${item.name}</td><td>${item.category}</td><td>${item.quantity} ${item.unit}</td><td>${item.reorder_point}</td><td><span class="badge ${isLow ? 'badge-danger' : 'badge-ok'}">${isLow ? 'Reorder' : 'Healthy'}</span></td><td>${item.expiry}</td></tr>`;
+        }).join('');
+    }
+    async function stockAction(type) {
+      const options = inventoryData.map(i => `<option value="${i.id}">${i.name} (${i.sku})</option>`).join('');
+      const { value: form } = await Swal.fire({
+        title: type === 'in' ? 'Record Stock Receipt' : 'Issue Stock',
+        html: `<select id="swal-item" class="swal2-input">${options}</select><input id="swal-qty" type="number" class="swal2-input" placeholder="Quantity">`,
+        preConfirm: () => ({ stock_item_id: document.getElementById('swal-item').value, quantity: Number(document.getElementById('swal-qty').value) })
+      });
+      if (!form || !form.quantity) return;
+      const res = await fetch(`/api/v1/warehouse/stock/${type}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) });
+      const data = await res.json();
+      if (res.ok) { Swal.fire('Updated', 'Inventory ledger updated.', 'success'); loadWarehouse(); }
+      else { Swal.fire('Error', data.message || 'Operation failed', 'error'); }
+    }
+    document.addEventListener('DOMContentLoaded', loadWarehouse);
+  </script>
+</body>
+</html>

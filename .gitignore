@@ -1,0 +1,7 @@
+﻿node_modules/
+.env
+AgriSphere/.env
+AgriSphere/node_modules/
+AgriSphere/data/traceability_ledger.json
+.DS_Store
+Thumbs.db

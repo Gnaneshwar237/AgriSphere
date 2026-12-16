@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriSphere | Enterprise Agricultural Intelligence</title>
+  <link rel="stylesheet" href="css/agrisphere.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+  
+  <aside class="app-sidebar" id="appSidebar">
+    <a href="index.html" class="brand-lockup">
+      <span class="brand-emblem"><i class="fas fa-seedling"></i></span>
+      <div>
+        <div class="brand-title">AgriSphere</div>
+        <div class="brand-sub">Agri-Intelligence</div>
+      </div>
+    </a>
+    <nav class="side-nav">
+      <div class="nav-section-label">OPERATIONS</div><a href="index.html" class="side-link active"><i class="fas fa-compass"></i><span>Executive Overview</span></a><a href="monitoring.html" class="side-link"><i class="fas fa-satellite-dish"></i><span>IoT Field Sensors</span></a><a href="kisanmitra_rag.html" class="side-link"><i class="fas fa-stethoscope"></i><span>KisanMitra RAG</span></a><div class="nav-section-label">SUPPLY CHAIN</div><a href="verify-produce.html" class="side-link"><i class="fas fa-qrcode"></i><span>Produce Traceability</span></a><a href="warehouse_control.html" class="side-link"><i class="fas fa-warehouse"></i><span>Warehouse Control</span></a><a href="logistics_hub.html" class="side-link"><i class="fas fa-truck-fast"></i><span>Cold-Chain Logistics</span></a><div class="nav-section-label">AGRONOMY</div><a href="pest_suite.html" class="side-link"><i class="fas fa-leaf"></i><span>IPM Pest Suite</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="auth.html" class="side-link"><i class="fas fa-user-shield"></i><span>Sign In / Register</span></a>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    
+    <header class="utility-header">
+      <div class="header-breadcrumb">
+        <button id="mobileMenuBtn" class="mobile-nav-btn" aria-label="Menu"><i class="fas fa-bars"></i></button>
+        <span>AgriSphere Workspace</span>
+        <span style="opacity:0.4;">/</span>
+        <strong style="color:var(--ink);">Executive Overview</strong>
+      </div>
+      <div class="header-controls">
+        <button id="themeToggleBtn" class="btn btn-outline" title="Switch Light / Dark Theme"><i class="fas fa-circle-half-stroke"></i> Theme</button>
+        <div id="nav-auth-slot" style="display:flex; gap:8px; align-items:center;">
+          <a href="auth.html" class="btn btn-outline">Sign In</a>
+          <a href="auth.html" class="btn btn-primary">Register</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-container">
+      <section class="editorial-hero">
+        <div>
+          <span class="badge badge-ok"><i class="fas fa-shield-check"></i> Enterprise Agri-Operations Suite</span>
+          <h1>Precision Agriculture & Verified Supply Chain Platform</h1>
+          <p>Unifying field IoT telemetry, LangChain + ChromaDB agronomic decision support, cold-chain dispatch, and SHA-256 produce passports for Indian FPOs, growers, and institutional buyers.</p>
+          <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:22px;">
+            <a href="kisanmitra_rag.html" class="btn btn-primary"><i class="fas fa-stethoscope"></i> KisanMitra RAG</a>
+            <a href="verify-produce.html" class="btn btn-outline"><i class="fas fa-qrcode"></i> Verify Produce Passport</a>
+            <button class="btn btn-gold" onclick="openLoanEstimator()"><i class="fas fa-indian-rupee-sign"></i> KCC Credit Estimator</button>
+          </div>
+        </div>
+        <div class="hero-summary-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:0.78rem; font-weight:800; color:var(--ink-muted); letter-spacing:0.6px;">LIVE NETWORK SNAPSHOT</span>
+            <span class="badge badge-ok">Operational</span>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div><div style="font-size:0.78rem; color:var(--ink-muted);">Soil Moisture</div><strong style="font-size:1.35rem; color:var(--forest);">77%</strong></div>
+            <div><div style="font-size:0.78rem; color:var(--ink-muted);">Net Quarterly P&L</div><strong style="font-size:1.35rem; color:var(--forest);">+₹1,08,000</strong></div>
+            <div><div style="font-size:0.78rem; color:var(--ink-muted);">Verified Batches</div><strong style="font-size:1.35rem;">100% SHA-256</strong></div>
+            <div><div style="font-size:0.78rem; color:var(--ink-muted);">Mandi Wheat Index</div><strong style="font-size:1.35rem; color:var(--gold);">₹2,300/qtl</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Platform Capabilities Grid -->
+      <section style="margin-bottom:30px;">
+        <div style="display:flex; justify-content:space-between; align-items:end; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h2 style="font-family:'Fraunces',serif; font-size:1.45rem;">Connected Value-Chain Modules</h2>
+            <p style="color:var(--ink-secondary); font-size:0.92rem;">Purpose-built workspaces for producers, warehouse operators, agronomists, and enterprise buyers.</p>
+          </div>
+        </div>
+        <div class="grid-cards">
+          <div class="card">
+            <span class="badge badge-ok" style="margin-bottom:10px;">IoT Telemetry</span>
+            <h3>Live Field Sensor Monitoring</h3>
+            <p style="margin-bottom:16px;">Track root-zone soil moisture, ambient temperature, relative humidity, and solar lux trends.</p>
+            <a href="monitoring.html" class="btn btn-outline">Open Telemetry →</a>
+          </div>
+          <div class="card">
+            <span class="badge badge-info" style="margin-bottom:10px;">Hybrid RAG AI</span>
+            <h3>KisanMitra Crop Advisory</h3>
+            <p style="margin-bottom:16px;">Grounded LangChain + ChromaDB + Hugging Face diagnostics in English, Telugu, and Hindi.</p>
+            <a href="kisanmitra_rag.html" class="btn btn-outline">Launch Advisory →</a>
+          </div>
+          <div class="card">
+            <span class="badge badge-ok" style="margin-bottom:10px;">Cryptographic Ledger</span>
+            <h3>Farm-to-Fork Traceability</h3>
+            <p style="margin-bottom:16px;">Inspect NABL soil audits, GPS farm origin maps, QR labels, and SHA-256 custody blocks.</p>
+            <a href="verify-produce.html" class="btn btn-outline">Verify Batch →</a>
+          </div>
+          <div class="card">
+            <span class="badge badge-warn" style="margin-bottom:10px;">Inventory Control</span>
+            <h3>Warehouse & Expiry Ledger</h3>
+            <p style="margin-bottom:16px;">Record Stock-In / Stock-Out receipts, filter SKUs, and monitor 30-day bio-input expiry alerts.</p>
+            <a href="warehouse_control.html" class="btn btn-outline">Manage Stock →</a>
+          </div>
+          <div class="card">
+            <span class="badge badge-info" style="margin-bottom:10px;">Cold-Chain Fleet</span>
+            <h3>Logistics & Route Dispatch</h3>
+            <p style="margin-bottom:16px;">Monitor active reefer shipments, start pending dispatches, and verify odometer deliveries.</p>
+            <a href="logistics_hub.html" class="btn btn-outline">Open Fleet Hub →</a>
+          </div>
+          <div class="card">
+            <span class="badge badge-warn" style="margin-bottom:10px;">Bio-Protection</span>
+            <h3>Integrated Pest Management</h3>
+            <p style="margin-bottom:16px;">Assess fungal risk from micro-climate readings, match beneficial predators, and schedule sprays.</p>
+            <a href="pest_suite.html" class="btn btn-outline">Open IPM Suite →</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Activity Ledger & Service Usage -->
+      <section class="card" style="margin-bottom:26px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
+          <div>
+            <h2 style="font-family:'Fraunces',serif; font-size:1.35rem;">Activity & Trade Ledger</h2>
+            <p>Verified sales, input purchases, and platform module utilization.</p>
+          </div>
+          <button class="btn btn-outline" onclick="exportActivityCsv()"><i class="fas fa-download"></i> Export CSV</button>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi-tile"><div class="lbl">Items Sold</div><div class="val">45</div></div>
+          <div class="kpi-tile"><div class="lbl">Items Purchased</div><div class="val">12</div></div>
+          <div class="kpi-tile"><div class="lbl">Total Revenue</div><div class="val" style="color:var(--forest);">₹1,25,000</div></div>
+        </div>
+        <div class="grid-cards">
+          <div>
+            <h4 style="margin-bottom:10px; font-size:0.9rem; color:var(--ink-secondary);">Service Allocation</h4>
+            <canvas id="usageDonut" height="190"></canvas>
+          </div>
+          <div style="grid-column: span 2;">
+            <h4 style="margin-bottom:10px; font-size:0.9rem; color:var(--ink-secondary);">Recent Ledger Entries</h4>
+            <div id="tx-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Market Price Trends -->
+      <section class="card" style="margin-bottom:26px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+          <div>
+            <h2 style="font-family:'Fraunces',serif; font-size:1.35rem;">APMC Mandi Price Trends</h2>
+            <p>Real-time commodity modal prices and 5-day movement curves.</p>
+          </div>
+          <select id="cropTrendSelect" class="select-field" style="max-width:210px;" onchange="renderMarketChart()">
+            <option value="Wheat">Wheat (Sharbati)</option>
+            <option value="Paddy">Paddy (Sona Masoori)</option>
+            <option value="Tomato">Tomato (Arka Rakshak)</option>
+          </select>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi-tile"><div class="lbl">Current Price</div><div class="val" id="mkt-price">₹2,300 / qtl</div></div>
+          <div class="kpi-tile"><div class="lbl">5-Day Change</div><div class="val" id="mkt-change" style="color:var(--forest);">+9.5%</div></div>
+          <div class="kpi-tile"><div class="lbl">Market Signal</div><div class="val" id="mkt-trend" style="color:var(--sky);">Increasing</div></div>
+        </div>
+        <canvas id="marketLineChart" height="88"></canvas>
+      </section>
+
+      <!-- Profit & Loss Analytics -->
+      <section class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+          <div>
+            <h2 style="font-family:'Fraunces',serif; font-size:1.35rem;">Profit & Loss Statement</h2>
+            <p>Quarterly revenue, operating costs, and net margin performance.</p>
+          </div>
+          <span class="badge badge-ok">Audited Summary</span>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi-tile"><div class="lbl">Total Revenue</div><div class="val" style="color:var(--forest);">₹4,58,000</div></div>
+          <div class="kpi-tile"><div class="lbl">Total Expenses</div><div class="val" style="color:var(--danger);">₹3,50,000</div></div>
+          <div class="kpi-tile"><div class="lbl">Net Profit</div><div class="val" style="color:var(--forest);">₹1,08,000</div></div>
+          <div class="kpi-tile"><div class="lbl">Transactions</div><div class="val">156</div></div>
+        </div>
+        <canvas id="pnlBarChart" height="92"></canvas>
+      </section>
+    </main>
+    
+    <footer class="corporate-footer">
+      <span>© 2026 AgriSphere Technologies Pvt. Ltd. • Enterprise Agricultural Intelligence</span>
+      <span>Kisan Helpline: 1800-180-1551 • support@agrisphere.in</span>
+    </footer>
+
+  </div>
+
+  <script src="js/motion-ui.js"></script>
+  <script src="js/voice-input.js"></script>
+  <script>
+    let analyticsCache = null;
+    let marketChart = null;
+
+    function openLoanEstimator() {
+      Swal.fire({
+        title: 'KCC & Agricultural Credit Estimator',
+        html: `<select id="l-type" class="swal2-input"><option value="kcc">Kisan Credit Card (4% p.a.)</option><option value="solar">Solar Micro-Irrigation Pump</option></select>
+               <input id="l-acres" type="number" class="swal2-input" value="4" placeholder="Cultivated Acres">`,
+        confirmButtonColor: '#1b4332',
+        preConfirm: () => {
+          const acres = Math.max(1, Number(document.getElementById('l-acres').value || 1));
+          const mult = document.getElementById('l-type').value === 'kcc' ? 65000 : 140000;
+          return acres * mult;
+        }
+      }).then(r => {
+        if (r.value) Swal.fire('Estimated Credit Limit', `Eligible sanction limit: <strong>₹${r.value.toLocaleString('en-IN')}</strong>`, 'success');
+      });
+    }
+
+    function exportActivityCsv() {
+      const csv = 'Date,Item,Type,Amount\n2026-12-04,Organic Tomato (500 kg),Sold,+15000\n2026-12-02,Bio-Fertilizer Pack,Purchased,-2000\n2026-11-29,Sona Masoori Paddy (1200 kg),Sold,+34800\n';
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'agrisphere_ledger.csv';
+      a.click();
+    }
+
+    function renderMarketChart() {
+      if (!analyticsCache) return;
+      const crop = document.getElementById('cropTrendSelect').value;
+      const info = analyticsCache.market_trends[crop];
+      document.getElementById('mkt-price').textContent = `₹${info.current.toLocaleString('en-IN')} / qtl`;
+      document.getElementById('mkt-change').textContent = info.change;
+      document.getElementById('mkt-trend').textContent = info.trend;
+
+      if (marketChart) marketChart.destroy();
+      marketChart = new Chart(document.getElementById('marketLineChart'), {
+        type: 'line',
+        data: {
+          labels: info.labels,
+          datasets: [{
+            label: `${crop} Modal Price (₹/quintal)`,
+            data: info.prices,
+            borderColor: '#1b4332',
+            backgroundColor: 'rgba(45, 106, 79, 0.14)',
+            fill: true,
+            tension: 0.35
+          }]
+        }
+      });
+    }
+
+    async function initDashboard() {
+      const res = await fetch('/api/v1/analytics/overview');
+      const json = await res.json();
+      analyticsCache = json;
+
+      document.getElementById('tx-list').innerHTML = json.activity.transactions.map(t => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 16px; border-radius:12px; background:var(--surface-tint); border:1px solid var(--border);">
+          <div><div style="font-size:0.78rem; color:var(--ink-muted);">${t.date}</div><strong>${t.item}</strong></div>
+          <span class="badge ${t.amount.startsWith('+') ? 'badge-ok' : 'badge-warn'}">${t.amount}</span>
+        </div>
+      `).join('');
+
+      new Chart(document.getElementById('usageDonut'), {
+        type: 'doughnut',
+        data: {
+          labels: json.activity.service_usage.labels,
+          datasets: [{
+            data: json.activity.service_usage.values,
+            backgroundColor: ['#1b4332', '#2d6a4f', '#b45309', '#0369a1'],
+            borderWidth: 0
+          }]
+        }
+      });
+
+      renderMarketChart();
+
+      new Chart(document.getElementById('pnlBarChart'), {
+        type: 'bar',
+        data: {
+          labels: json.pnl.months,
+          datasets: [
+            { label: 'Revenue (₹)', data: json.pnl.rev_series, backgroundColor: '#1b4332', borderRadius: 6 },
+            { label: 'Expenses (₹)', data: json.pnl.exp_series, backgroundColor: '#b91c1c', borderRadius: 6 },
+            { label: 'Net Profit (₹)', data: json.pnl.profit_series, type: 'line', borderColor: '#b45309', tension: 0.3 }
+          ]
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', initDashboard);
+  </script>
+</body>
+</html>

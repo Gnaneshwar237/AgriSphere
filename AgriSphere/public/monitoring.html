@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IoT Field Sensors | AgriSphere</title>
+  <link rel="stylesheet" href="css/agrisphere.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  
+  <aside class="app-sidebar" id="appSidebar">
+    <a href="index.html" class="brand-lockup">
+      <span class="brand-emblem"><i class="fas fa-seedling"></i></span>
+      <div>
+        <div class="brand-title">AgriSphere</div>
+        <div class="brand-sub">Agri-Intelligence</div>
+      </div>
+    </a>
+    <nav class="side-nav">
+      <div class="nav-section-label">OPERATIONS</div><a href="index.html" class="side-link"><i class="fas fa-compass"></i><span>Executive Overview</span></a><a href="monitoring.html" class="side-link active"><i class="fas fa-satellite-dish"></i><span>IoT Field Sensors</span></a><a href="kisanmitra_rag.html" class="side-link"><i class="fas fa-stethoscope"></i><span>KisanMitra RAG</span></a><div class="nav-section-label">SUPPLY CHAIN</div><a href="verify-produce.html" class="side-link"><i class="fas fa-qrcode"></i><span>Produce Traceability</span></a><a href="warehouse_control.html" class="side-link"><i class="fas fa-warehouse"></i><span>Warehouse Control</span></a><a href="logistics_hub.html" class="side-link"><i class="fas fa-truck-fast"></i><span>Cold-Chain Logistics</span></a><div class="nav-section-label">AGRONOMY</div><a href="pest_suite.html" class="side-link"><i class="fas fa-leaf"></i><span>IPM Pest Suite</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="auth.html" class="side-link"><i class="fas fa-user-shield"></i><span>Sign In / Register</span></a>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    
+    <header class="utility-header">
+      <div class="header-breadcrumb">
+        <button id="mobileMenuBtn" class="mobile-nav-btn" aria-label="Menu"><i class="fas fa-bars"></i></button>
+        <span>AgriSphere Workspace</span>
+        <span style="opacity:0.4;">/</span>
+        <strong style="color:var(--ink);">IoT Field Sensors</strong>
+      </div>
+      <div class="header-controls">
+        <button id="themeToggleBtn" class="btn btn-outline" title="Switch Light / Dark Theme"><i class="fas fa-circle-half-stroke"></i> Theme</button>
+        <div id="nav-auth-slot" style="display:flex; gap:8px; align-items:center;">
+          <a href="auth.html" class="btn btn-outline">Sign In</a>
+          <a href="auth.html" class="btn btn-primary">Register</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-container">
+      <div class="page-banner">
+        <h1>Live Field Sensor Telemetry</h1>
+        <p id="sensor-updated">Streaming calibrated soil and micro-climate metrics • Last updated: --</p>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi-tile"><div class="lbl">Soil Moisture</div><div class="val" id="s-moisture" style="color:var(--forest);">77%</div></div>
+        <div class="kpi-tile"><div class="lbl">Ambient Temp</div><div class="val" id="s-temp">25°C</div></div>
+        <div class="kpi-tile"><div class="lbl">Relative Humidity</div><div class="val" id="s-humidity" style="color:var(--sky);">62%</div></div>
+        <div class="kpi-tile"><div class="lbl">Solar Light</div><div class="val" id="s-light" style="color:var(--gold);">871 lux</div></div>
+      </div>
+
+      <div class="card" style="margin-bottom:24px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+          <h3>Diurnal Sensor Trend</h3>
+          <div class="tab-bar">
+            <button class="tab-btn active" onclick="selectMetric('temperature', 'Temperature (°C)', this)">Temperature</button>
+            <button class="tab-btn" onclick="selectMetric('soil_moisture', 'Soil Moisture (%)', this)">Soil Moisture</button>
+            <button class="tab-btn" onclick="selectMetric('light_lux', 'Light Intensity (lux)', this)">Light Intensity</button>
+            <button class="tab-btn" onclick="selectMetric('humidity', 'Humidity (%)', this)">Humidity</button>
+          </div>
+        </div>
+        <canvas id="sensorChart" height="95"></canvas>
+      </div>
+
+      <div class="grid-cards">
+        <div class="card">
+          <h3><i class="fas fa-temperature-half" style="color:var(--forest);"></i> Environmental Guardrails</h3>
+          <p>Automated micro-climate threshold alerts prevent heat stress and fungal leaf blight outbreaks.</p>
+        </div>
+        <div class="card">
+          <h3><i class="fas fa-tower-broadcast" style="color:var(--sky);"></i> LoRaWAN Field Nodes</h3>
+          <p>Low-power solar nodes streaming root-zone moisture and solar PAR telemetry every 15 minutes.</p>
+        </div>
+        <div class="card">
+          <h3><i class="fas fa-chart-area" style="color:var(--gold);"></i> Irrigation Scheduling</h3>
+          <p>Correlates vapor-pressure deficit with drip valve automation to conserve groundwater.</p>
+        </div>
+      </div>
+    </main>
+    
+    <footer class="corporate-footer">
+      <span>© 2026 AgriSphere Technologies Pvt. Ltd. • Enterprise Agricultural Intelligence</span>
+      <span>Kisan Helpline: 1800-180-1551 • support@agrisphere.in</span>
+    </footer>
+
+  </div>
+
+  <script src="js/motion-ui.js"></script>
+  <script src="js/voice-input.js"></script>
+  <script>
+    let sensorData = null;
+    let sensorChart = null;
+
+    function selectMetric(key, label, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      if (!sensorData) return;
+
+      if (sensorChart) sensorChart.destroy();
+      sensorChart = new Chart(document.getElementById('sensorChart'), {
+        type: 'line',
+        data: {
+          labels: sensorData.series.labels,
+          datasets: [{
+            label,
+            data: sensorData.series[key],
+            borderColor: '#1b4332',
+            backgroundColor: 'rgba(45, 106, 79, 0.16)',
+            fill: true,
+            tension: 0.35
+          }]
+        }
+      });
+    }
+
+    async function loadSensors() {
+      const res = await fetch('/api/v1/telemetry/sensors');
+      sensorData = await res.json();
+      document.getElementById('sensor-updated').textContent = `Streaming calibrated soil and micro-climate metrics • Last updated: ${sensorData.updated_at}`;
+      document.getElementById('s-moisture').textContent = `${sensorData.current.soil_moisture}%`;
+      document.getElementById('s-temp').textContent = `${sensorData.current.temperature}°C`;
+      document.getElementById('s-humidity').textContent = `${sensorData.current.humidity}%`;
+      document.getElementById('s-light').textContent = `${sensorData.current.light_lux} lux`;
+      selectMetric('temperature', 'Temperature (°C)', document.querySelector('.tab-btn.active'));
+    }
+
+    document.addEventListener('DOMContentLoaded', loadSensors);
+  </script>
+</body>
+</html>
